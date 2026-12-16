@@ -405,7 +405,7 @@ const toLatin=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(
 const S={
   places:new Map(),ratings:new Map(),agg:new Map(),favs:new Set(),favAt:new Map(),
   hasDb:false,initDone:false,loadedP:false,freshP:false,slow:false,err:false,
-  db:null,user:null,uid:null,isOwner:false,isGuest:false,canWrite:null,timer:null,
+  db:null,user:null,uid:null,isOwner:false,isGuest:false,canWrite:null,timer:null,firebaseError:'',
   route:'home',fil:{},sort:'top',q:'',
   mode:null,open:null,placeObj:null,draftStars:0,photo:'',lastFocus:null
 };
@@ -478,7 +478,10 @@ const loadingHtml=()=>`<div class="empty"><p>جارٍ تحميل الأماكن�
 
 function notes(){
   if(!S.initDone)return '';
-  if(!S.hasDb)return '<div class="note">يلزم إعداد اتصال Firebase لتفعيل الأماكن المشتركة وإضافتها.</div>';
+  if(S.firebaseError==='config')return '<div class="note">إعدادات Firebase غير مكتملة. أضف إعدادات تطبيق الويب في FIREBASE_CONFIG.</div>';
+  if(S.firebaseError==='sdk')return '<div class="note">تعذّر تحميل مكتبات Firebase. تحقق من اتصال الإنترنت أو افتح الموقع المنشور، ثم أعد تحميل الصفحة.</div>';
+  if(S.firebaseError==='auth')return '<div class="note">تعذّر تسجيل الدخول إلى Firebase. فعّل Authentication → Sign-in method → Anonymous في مشروع Firebase، ثم أعد تحميل الصفحة.</div>';
+  if(!S.hasDb)return '<div class="note">لم يتم الاتصال بقاعدة Firebase. تحقق من إعدادات المشروع ثم أعد تحميل الصفحة.</div>';
   if(S.err)return '<div class="note">تعذّر الاتصال بقاعدة البيانات، وقد لا تكون القائمة محدّثة.</div>';
   if(S.slow&&!S.freshP)return '<div class="note">تعذّر الوصول إلى البيانات حالياً، وقد لا تكون القائمة محدّثة.</div>';
   if(S.isGuest)return '<div class="note">أنت متصفح كضيف. كل مكان تنشره يظهر فوراً لجميع المستخدمين والضيوف.</div>';
@@ -865,8 +868,11 @@ function mapRatings(snap){
   return next;
 }
 async function initData(){
-  if(!hasFirebaseConfig||!window.firebase){
-    S.initDone=true;S.loadedP=true;S.err=true;updateGuestButton();renderMain();return;
+  if(!hasFirebaseConfig){
+    S.firebaseError='config';S.initDone=true;S.loadedP=true;S.err=true;updateGuestButton();renderMain();return;
+  }
+  if(!window.firebase){
+    S.firebaseError='sdk';S.initDone=true;S.loadedP=true;S.err=true;updateGuestButton();renderMain();return;
   }
   try{
     if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
@@ -874,7 +880,7 @@ async function initData(){
     const user=auth.currentUser||(await auth.signInAnonymously()).user;
     S.db=firebase.firestore();S.user=null;S.hasDb=true;S.uid=user.uid;S.isGuest=user.isAnonymous;S.canWrite=true;
   }catch(e){
-    S.initDone=true;S.loadedP=true;S.err=true;updateGuestButton();renderMain();return;
+    S.firebaseError='auth';S.initDone=true;S.loadedP=true;S.err=true;updateGuestButton();renderMain();return;
   }
   updateGuestButton();S.initDone=true;
   const db=S.db;
