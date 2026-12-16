@@ -273,10 +273,13 @@ textarea{resize:vertical;min-height:88px;line-height:1.5}
 (function(){
 'use strict';
 const FIREBASE_CONFIG=window.DALINI_FIREBASE_CONFIG||{
-  apiKey:'YOUR_FIREBASE_API_KEY',
-  authDomain:'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId:'YOUR_PROJECT_ID',
-  appId:'YOUR_FIREBASE_APP_ID'
+  apiKey:'AIzaSyAJ8-7H6ujksiLiT4C5WSBHpqqgSpjmh5Y',
+  authDomain:'dalini-c9556.firebaseapp.com',
+  projectId:'dalini-c9556',
+  storageBucket:'dalini-c9556.firebasestorage.app',
+  messagingSenderId:'957822316723',
+  appId:'1:957822316723:web:6e736477da6c1db286c0c6',
+  measurementId:'G-XP0SPHT0W8'
 };
 const hasFirebaseConfig=Object.values(FIREBASE_CONFIG).every(v=>typeof v==='string'&&v.trim()&&!v.includes('YOUR_'));
 const $=(s,r=document)=>r.querySelector(s);
